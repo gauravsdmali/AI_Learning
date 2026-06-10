@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── Dark / light toggle ─────────────────────── -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+    <span class="theme-icon">☀️</span>
+  </button>
+
+  <main class="page">
+
+    <!-- ── Header ─────────────────────────────────── -->
+    <header class="app-header">
+      <div class="logo-mark">⬡</div>
+      <h1 class="app-title">AI Translator</h1>
+      <p class="app-sub">Powered by AI</p>
+    </header>
+
+    <!-- ── Card ───────────────────────────────────── -->
+    <section class="card">
+
+      <!-- Source -->
+      <div class="field">
+        <div class="field-top">
+          <label class="field-label" for="sourceText">Source text</label>
+          <span class="char-count" id="charCount">0 / 5000</span>
+        </div>
+        <textarea
+          id="sourceText"
+          class="textarea"
+          placeholder="Type or paste text here…"
+          maxlength="5000"
+          rows="6"
+          aria-label="Source text"
+        ></textarea>
+      </div>
+
+      <!-- Language row -->
+      <div class="lang-row">
+        <div class="field lang-field">
+          <label class="field-label" for="targetLang">Translate into</label>
+          <div class="select-wrap">
+            <select id="targetLang" class="select" aria-label="Target language">
+              <option value="Spanish">🇪🇸 Spanish</option>
+              <option value="French">🇫🇷 French</option>
+              <option value="German">🇩🇪 German</option>
+              <option value="Hindi">🇮🇳 Hindi</option>
+              <option value="Arabic">🇸🇦 Arabic</option>
+              <option value="Japanese">🇯🇵 Japanese</option>
+              <option value="Chinese">🇨🇳 Chinese</option>
+              <option value="Korean">🇰🇷 Korean</option>
+              <option value="English">🇬🇧 English</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <button class="swap-btn" id="swapBtn" title="Swap source and translation" aria-label="Swap source and translation">
+          ⇄
+        </button>
+      </div>
+
+      <!-- Translate button -->
+      <button class="btn-translate" id="translateBtn">
+        <span class="btn-label">Translate</span>
+        <span class="spinner" id="spinner" aria-hidden="true"></span>
+      </button>
+
+      <!-- Result -->
+      <div class="result-wrap" id="resultWrap" aria-live="polite">
+        <div class="result-header">
+          <span class="field-label">Translation</span>
+          <button class="copy-btn" id="copyBtn" title="Copy translation" aria-label="Copy translation" hidden>
+            📋 Copy
+          </button>
+        </div>
+        <div class="result-box" id="resultBox">
+          <span class="result-placeholder">Your translation will appear here.</span>
+        </div>
+      </div>
+
+      <!-- Error banner -->
+      <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+
+    </section>
+
+    <!-- ── History ─────────────────────────────────── -->
+    <section class="history-section" id="historySection" hidden>
+      <div class="history-header">
+        <h2 class="history-title">Recent translations</h2>
+        <button class="clear-btn" id="clearHistory">Clear all</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+  </main>
+
+  <script src="/static/script.js"></script>
+
+  <!-- ══════════════════════════════════════════════
+       CHATBOT WIDGET
+  ══════════════════════════════════════════════ -->
+
+  <!-- Floating action button -->
+  <button class="chat-fab" id="chatFab" aria-label="Open AI chat" title="Chat with AI">
+    <span class="chat-fab-icon" id="chatFabIcon">💬</span>
+    <span class="chat-unread" id="chatUnread" hidden>1</span>
+  </button>
+
+  <!-- Chat panel -->
+  <div class="chat-panel" id="chatPanel" aria-hidden="true" role="dialog" aria-label="AI Chat">
+
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar" id="chatAvatar">⬡</div>
+        <div>
+          <div class="chat-title" id="chatPersonaName">AI Assistant</div>
+          <div class="chat-status" id="chatStatus">Online</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="chat-icon-btn" id="chatSettingsBtn" title="Change persona" aria-label="Change persona">⚙️</button>
+        <button class="chat-icon-btn" id="chatResetBtn" title="Clear conversation" aria-label="Clear conversation">🗑</button>
+        <button class="chat-icon-btn" id="chatCloseBtn" aria-label="Close chat">✕</button>
+      </div>
+    </div>
+
+    <!-- ── Persona settings panel (hidden by default) ── -->
+    <div class="persona-panel" id="personaPanel" hidden>
+      <div class="persona-panel-inner">
+
+        <p class="persona-intro">
+          Choose a persona or write your own. The AI will behave according to these instructions.
+        </p>
+
+        <!-- Preset picker -->
+        <label class="field-label" for="personaSelect">Preset</label>
+        <div class="select-wrap" style="margin-top:0.4rem; margin-bottom:1rem;">
+          <select id="personaSelect" class="select">
+            <!-- populated by JS from /chat/presets -->
+          </select>
+          <span class="select-arrow">▾</span>
+        </div>
+
+        <!-- Custom prompt textarea -->
+        <label class="field-label" for="personaPrompt">System prompt</label>
+        <textarea
+          id="personaPrompt"
+          class="textarea"
+          rows="5"
+          maxlength="1000"
+          placeholder="Describe how the AI should behave…"
+          style="margin-top:0.4rem;"
+        ></textarea>
+        <div class="persona-char-count" id="personaCharCount">0 / 1000</div>
+
+        <div class="persona-actions">
+          <button class="persona-cancel-btn" id="personaCancelBtn">Cancel</button>
+          <button class="btn-translate" id="personaSaveBtn" style="padding:0.6rem 1.2rem; font-size:0.9rem;">
+            Apply Persona
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+      <div class="chat-msg ai">
+        <div class="chat-bubble">
+          👋 Hi! I'm your AI assistant. Ask me anything — questions, translation tips, writing help, or just a chat!
+        </div>
+        <div class="chat-time">now</div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="chat-typing" id="chatTyping" hidden>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-row">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        placeholder="Type a message…"
+        rows="1"
+        maxlength="2000"
+        aria-label="Chat message"
+      ></textarea>
+      <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message">&#10148;</button>
+    </div>
+
+  </div>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>
